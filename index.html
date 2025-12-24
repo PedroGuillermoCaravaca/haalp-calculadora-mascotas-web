@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Comida para Mascotas</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
+  background: #f5f5f7;
+  min-height: 100vh;
+  padding: 20px;
+  color: #1d1d1f;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  padding: 60px 20px 40px;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 100%);
+}
+
+.header h1 {
+  font-size: 3.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.header p {
+  font-size: 1.3rem;
+  color: #86868b;
+  font-weight: 400;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-radius: 24px;
+  padding: 48px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  margin-bottom: 24px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.form-group {
+  position: relative;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #1d1d1f;
+  margin-bottom: 8px;
+  letter-spacing: -0.01em;
+}
+
+.form-group select,
+.form-group input {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid #d2d2d7;
+  border-radius: 12px;
+  font-size: 1rem;
+  background: #ffffff;
+  transition: all 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  color: #1d1d1f;
+}
+
+.form-group select {
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%231d1d1f' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 44px;
+  cursor: pointer;
+}
+
+.weight-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.checkbox-group {
+  background: #f5f5f7;
+  padding: 24px;
+  border-radius: 16px;
+  margin-top: 16px;
+  display: none;
+}
+
+.checkbox-group h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: #1d1d1f;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  background: white;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1.5px solid transparent;
+}
+
+.checkbox-item:hover {
+  background: #fafafa;
+  border-color: #d2d2d7;
+}
+
+.checkbox-item input {
+  width: 20px;
+  height: 20px;
+  margin-right: 12px;
+  cursor: pointer;
+  accent-color: #667eea;
+}
+
+.calculate-btn {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 16px 32px;
+  border: none;
+  border-radius: 980px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 32px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+  letter-spacing: -0.01em;
+}
+
+.calculate-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+}
+
+.calculate-btn:active {
+  transform: translateY(0);
+}
+
+.toggle-btn {
+  padding: 12px 24px;
+  border-radius: 980px;
+  border: 1.5px solid #d2d2d7;
+  background: white;
+  color: #1d1d1f;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  margin-top: 16px;
+  display: none;
+  width: auto;
+  transition: all 0.2s ease;
+}
+
+.toggle-btn:hover {
+  background: #f5f5f7;
+  border-color: #86868b;
+}
+
+.result-container {
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+  color: white;
+  padding: 32px;
+  margin-top: 24px;
+  border-radius: 20px;
+  display: none;
+  box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+.result-item {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  padding: 20px 24px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.result-item:last-child {
+  background: rgba(255, 255, 255, 0.25);
+  font-weight: 600;
+  margin-bottom: 0;
+  margin-top: 8px;
+}
+
+.result-item span {
+  font-size: 1rem;
+}
+
+.result-item strong {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.error-message {
+  background: #ff3b30;
+  color: white;
+  padding: 16px 24px;
+  border-radius: 12px;
+  margin-top: 20px;
+  display: none;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .header h1 {
+    font-size: 2.5rem;
+  }
+  
+  .header p {
+    font-size: 1.1rem;
+  }
+  
+  .card {
+    padding: 32px 24px;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.result-container {
+  animation: fadeIn 0.4s ease;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🐾 Pet Food Calculator</h1>
+    <p>Calcula la cantidad perfecta de comida para tu mascota</p>
+  </div>
+
+  <div class="card">
+    <form id="petForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="petType">Tipo de Mascota</label>
+          <select id="petType" required>
+            <option value="">Selecciona tu mascota</option>
+            <option value="perro">🐕 Perro</option>
+            <option value="gato">🐱 Gato</option>
+            <option value="pajaro">🐦 Pájaro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="breed">Raza</label>
+          <select id="breed" required>
+            <option value="">Primero selecciona el tipo de mascota</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="weight">Peso</label>
+          <div class="weight-inputs">
+            <input type="number" id="weightKg" min="0" step="1" placeholder="Kg">
+            <input type="number" id="weightGr" min="0" max="999" step="1" placeholder="gr">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="age">Edad</label>
+          <select id="age" required>
+            <option value="">Selecciona la edad</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="activity">Nivel de Actividad</label>
+          <select id="activity" required>
+            <option value="baja">Baja</option>
+            <option value="media" selected>Media</option>
+            <option value="alta">Alta</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="foodType">Tipo de Comida</label>
+          <select id="foodType" required>
+            <option value="">Selecciona el tipo de comida</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="mixOptions" class="checkbox-group">
+        <h3>Selecciona los tipos de comida para la mezcla:</h3>
+      </div>
+
+      <button type="submit" class="calculate-btn">
+        Calcular Cantidad de Comida
+      </button>
+    </form>
+
+    <button id="toggleKcal" class="toggle-btn">Mostrar kilocalorías</button>
+    <div id="errorMessage" class="error-message"></div>
+    <div id="resultContainer" class="result-container"></div>
+  </div>
+</div>
+
+<script>
+const petForm = document.getElementById('petForm');
+const petType = document.getElementById('petType');
+const breed = document.getElementById('breed');
+const weightKg = document.getElementById('weightKg');
+const weightGr = document.getElementById('weightGr');
+const age = document.getElementById('age');
+const activity = document.getElementById('activity');
+const foodType = document.getElementById('foodType');
+const mixOptions = document.getElementById('mixOptions');
+const resultContainer = document.getElementById('resultContainer');
+const toggleKcal = document.getElementById('toggleKcal');
+const errorMessage = document.getElementById('errorMessage');
+
+let showKcal = false;
+
+const breeds = {
+  perro: ['Labrador', 'Golden Retriever', 'Pastor Alemán', 'Bulldog Francés', 'Beagle', 'Poodle', 'Rottweiler', 'Yorkshire Terrier', 'Chihuahua', 'Boxer', 'Husky Siberiano', 'Dálmata', 'Border Collie', 'Mestizo'],
+  gato: ['Persa', 'Maine Coon', 'Siamés', 'Ragdoll', 'British Shorthair', 'Abisinio', 'Bengalí', 'Russian Blue', 'Scottish Fold', 'Mestizo'],
+  pajaro: ['Canario', 'Periquito', 'Agaporni', 'Ninfa', 'Jilguero', 'Diamante Mandarín', 'Loro', 'Cacatúa', 'Guacamayo']
+};
+
+const ageOptions = {
+  perro: [
+    { value: 'cachorro', text: 'Cachorro (0–12 meses)' },
+    { value: 'joven', text: 'Joven (1–7 años)' },
+    { value: 'adulto', text: 'Adulto (+7 años)' }
+  ],
+  gato: [
+    { value: 'cachorro', text: 'Cachorro (0–12 meses)' },
+    { value: 'joven', text: 'Joven (1–7 años)' },
+    { value: 'adulto', text: 'Adulto (+7 años)' }
+  ],
+  pajaro: [
+    { value: 'pichon', text: 'Pichón/Polluelo (0–3 meses)' },
+    { value: 'joven', text: 'Juvenil (3–12 meses)' },
+    { value: 'adulto', text: 'Adulto (+1 año)' }
+  ]
+};
+
+const foodOptions = {
+  perro: [
+    { value: 'seca', text: '🥘 Comida Seca', emoji: '🥘' },
+    { value: 'humeda', text: '🥫 Comida Húmeda', emoji: '🥫' },
+    { value: 'barf', text: '🥩 BARF (Dieta Cruda)', emoji: '🥩' },
+    { value: 'mezcla', text: '🍽️ Mezcla', emoji: '🍽️' }
+  ],
+  gato: [
+    { value: 'seca', text: '🥘 Comida Seca', emoji: '🥘' },
+    { value: 'humeda', text: '🥫 Comida Húmeda', emoji: '🥫' },
+    { value: 'barf', text: '🥩 BARF (Dieta Cruda)', emoji: '🥩' },
+    { value: 'mezcla', text: '🍽️ Mezcla', emoji: '🍽️' }
+  ],
+  pajaro: [
+    { value: 'pellets', text: '🌾 Pellets/Pienso', emoji: '🌾' },
+    { value: 'semillas', text: '🌻 Mezcla de Semillas', emoji: '🌻' },
+    { value: 'frutas', text: '🍎 Frutas y Verduras', emoji: '🍎' },
+    { value: 'mezcla', text: '🍽️ Mezcla', emoji: '🍽️' }
+  ]
+};
+
+const factors = {
+  age: { 
+    cachorro: 1.5, 
+    pichon: 2.5,
+    joven: 1.0, 
+    adulto: 0.8 
+  },
+  food: { 
+    seca: 0.02, 
+    humeda: 0.04, 
+    barf: 0.025,
+    pellets: 0.15,
+    semillas: 0.12,
+    frutas: 0.20
+  },
+  pet: { 
+    perro: 1.0, 
+    gato: 0.8, 
+    pajaro: 1.0 
+  },
+  activity: { 
+    baja: 0.9, 
+    media: 1.0, 
+    alta: 1.2 
+  }
+};
+
+const kcalPorGramo = { 
+  seca: 3.8, 
+  humeda: 1.1, 
+  barf: 1.5,
+  pellets: 3.5,
+  semillas: 3.2,
+  frutas: 0.6
+};
+
+const foodNames = {
+  seca: '🥘 Comida Seca',
+  humeda: '🥫 Comida Húmeda',
+  barf: '🥩 BARF (Dieta Cruda)',
+  pellets: '🌾 Pellets/Pienso',
+  semillas: '🌻 Mezcla de Semillas',
+  frutas: '🍎 Frutas y Verduras'
+};
+
+function vasos(g) {
+  const v = g / 90;
+  if (v < 0.375) return "¼ vaso";
+  if (v < 0.625) return "½ vaso";
+  if (v < 0.875) return "¾ vaso";
+  return Math.round(v) + " vasos";
+}
+
+petType.addEventListener('change', () => {
+  const selectedType = petType.value;
+  
+  breed.innerHTML = '<option value="">Selecciona una raza</option>';
+  if (breeds[selectedType]) {
+    breeds[selectedType].forEach(b => {
+      const option = document.createElement('option');
+      option.value = b;
+      option.textContent = b;
+      breed.appendChild(option);
+    });
+  }
+  
+  age.innerHTML = '<option value="">Selecciona la edad</option>';
+  if (ageOptions[selectedType]) {
+    ageOptions[selectedType].forEach(a => {
+      const option = document.createElement('option');
+      option.value = a.value;
+      option.textContent = a.text;
+      age.appendChild(option);
+    });
+  }
+  
+  foodType.innerHTML = '<option value="">Selecciona el tipo de comida</option>';
+  if (foodOptions[selectedType]) {
+    foodOptions[selectedType].forEach(f => {
+      const option = document.createElement('option');
+      option.value = f.value;
+      option.textContent = f.text;
+      foodType.appendChild(option);
+    });
+  }
+  
+  mixOptions.style.display = 'none';
+});
+
+foodType.addEventListener('change', () => {
+  const selectedPet = petType.value;
+  mixOptions.innerHTML = '<h3>Selecciona los tipos de comida para la mezcla:</h3>';
+  
+  if (foodType.value === 'mezcla' && foodOptions[selectedPet]) {
+    const availableFoods = foodOptions[selectedPet].filter(f => f.value !== 'mezcla');
+    availableFoods.forEach(f => {
+      const label = document.createElement('label');
+      label.className = 'checkbox-item';
+      label.innerHTML = `
+        <input type="checkbox" value="${f.value}">
+        <span>${f.text}</span>
+      `;
+      mixOptions.appendChild(label);
+    });
+    mixOptions.style.display = 'block';
+  } else {
+    mixOptions.style.display = 'none';
+  }
+});
+
+toggleKcal.addEventListener('click', () => {
+  showKcal = !showKcal;
+  toggleKcal.textContent = showKcal ? 'Ocultar kilocalorías' : 'Mostrar kilocalorías';
+  calcular();
+});
+
+petForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  calcular();
+});
+
+function calcular() {
+  const kg = parseFloat(weightKg.value) || 0;
+  const gr = parseFloat(weightGr.value) || 0;
+  const totalWeight = kg + (gr / 1000);
+  
+  if (!petType.value || !breed.value || totalWeight <= 0 || !age.value || !foodType.value) {
+    errorMessage.textContent = 'Por favor, completa todos los campos. El peso debe ser mayor a 0.';
+    errorMessage.style.display = 'block';
+    resultContainer.style.display = 'none';
+    toggleKcal.style.display = 'none';
+    return;
+  }
+
+  errorMessage.style.display = 'none';
+
+  const baseFoodType = foodType.value === 'mezcla' ? 'seca' : foodType.value;
+  const base = totalWeight * factors.food[baseFoodType]
+    * factors.pet[petType.value]
+    * factors.age[age.value]
+    * factors.activity[activity.value]
+    * 1000;
+
+  let tomas;
+  if (petType.value === 'pajaro') {
+    tomas = age.value === 'pichon' ? 4 : 2;
+  } else {
+    tomas = age.value === 'cachorro' ? 3 : 2;
+  }
+
+  let html = '';
+  let total = 0;
+
+  if (foodType.value !== 'mezcla') {
+    const g = Math.round(base);
+    total = g;
+    html += createResultLine(foodType.value, g, tomas);
+  } else {
+    const selected = [...mixOptions.querySelectorAll('input:checked')].map(c => c.value);
+    if (!selected.length) {
+      errorMessage.textContent = 'Para mezcla, selecciona al menos un tipo de comida.';
+      errorMessage.style.display = 'block';
+      resultContainer.style.display = 'none';
+      toggleKcal.style.display = 'none';
+      return;
+    }
+    selected.forEach(type => {
+      const g = Math.round(base / selected.length);
+      total += g;
+      html += createResultLine(type, g, tomas);
+    });
+  }
+
+  html += `<div class="result-item"><strong>Total diario</strong><strong>${total} g</strong></div>`;
+  html += `<div style="margin-top: 20px; padding: 16px; background: rgba(255, 255, 255, 0.1); border-radius: 12px; font-size: 0.9rem; line-height: 1.5; border: 1px solid rgba(255, 255, 255, 0.2);">
+    ⚠️ <strong>Aviso importante:</strong> Estos valores son aproximados y orientativos. Cada mascota tiene necesidades únicas según su metabolismo, salud y estilo de vida. Te recomendamos consultar con tu veterinario antes de realizar cambios en la dieta de tu mascota.
+  </div>`;
+  resultContainer.innerHTML = html;
+  resultContainer.style.display = 'block';
+  toggleKcal.style.display = 'block';
+}
+
+function createResultLine(type, g, tomas) {
+  const porToma = Math.round(g / tomas);
+  let kcalText = '';
+  
+  if (showKcal) {
+    kcalText = ` (${Math.round(g * (kcalPorGramo[type] || 0))} kcal)`;
+  }
+  
+  return `
+    <div class="result-item">
+      <span>${foodNames[type]}</span>
+      <span style="text-align: right;">
+        <strong>${g} g${kcalText}</strong><br>
+        <small style="opacity: 0.9;">${tomas} tomas de ${porToma} g (${vasos(porToma)} por toma)</small>
+      </span>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
